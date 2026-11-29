@@ -35,14 +35,14 @@ const Task = new GraphQLObjectType<TaskRow, Context>({
       }
     },
 
-    approachList: {
+    approaches: {
       type: new GraphQLNonNull(
         new GraphQLList(
           new GraphQLNonNull(Approach),
         ),
       ),
-      resolve: ({ id }, _args, { pg }) => {
-        return pg.approachList(id);
+      resolve: ({ id }, _args, { loaders }) => {
+        return loaders.approachesByTask.load(id);
       }
     },
   },

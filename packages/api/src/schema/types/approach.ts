@@ -9,6 +9,7 @@ export type ApproachRow = {
   voteCount: number;
   createdAt: Date;
   userId: string;
+  taskId: string;
 }
 
 const Approach = new GraphQLObjectType<ApproachRow, Context>({

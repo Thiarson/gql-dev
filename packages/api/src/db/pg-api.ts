@@ -7,7 +7,7 @@ import type { ApproachRow } from "../schema/types/approach";
 export interface PgAPi {
   taskMainList: () => Promise<TaskRow[]>,
   usersInfo: (userIds: readonly string[]) => Promise<(UserRow | null)[]>,
-  approachList: (taskId: string) => Promise<ApproachRow[]>,
+  approachesByTaskIds: (taskIds: readonly string[]) => Promise<ApproachRow[][]>,
 }
 
 const pgApi = async (): Promise<PgAPi> => {
@@ -27,17 +27,26 @@ const pgApi = async (): Promise<PgAPi> => {
         WHERE id = ANY(${userIds})
       `;
 
-      const byId = new Map(users.map((user) => [user.id, user]));
+      const byId = new Map<string, UserRow>(users.map((user) => [user.id, user]));
       return userIds.map((userId) => byId.get(userId) ?? null);
     },
 
-    approachList: async (taskId) => {
-      return await sql<ApproachRow[]>`
+    approachesByTaskIds: async (taskIds) => {
+      const approaches = await sql<ApproachRow[]>`
         SELECT id, content, vote_count AS "voteCount", created_at AS "createdAt", task_id AS "taskId", user_id AS "userId"
         FROM approaches
-        WHERE task_id = ${taskId}
+        WHERE task_id = ANY(${taskIds})
         ORDER BY vote_count DESC, created_at DESC
       `;
+
+      const byTask = new Map<string, ApproachRow[]>();
+      for (const approach of approaches) {
+        const list = byTask.get(approach.taskId);
+        if (list) list.push(approach);
+        else byTask.set(approach.taskId, [approach]);
+      }
+
+      return taskIds.map((taskId) => byTask.get(taskId) ?? []);
     },
   }
 }
