@@ -1,4 +1,4 @@
-import { GraphQLInt, GraphQLList, GraphQLNonNull, GraphQLObjectType, GraphQLString } from "graphql";
+import { GraphQLID, GraphQLInt, GraphQLList, GraphQLNonNull, GraphQLObjectType, GraphQLString } from "graphql";
 
 import Task from './types/task';
 import { numbersInRangeObject } from '../utils';
@@ -8,6 +8,8 @@ import type { Context } from '../context';
 import type { GraphQLFieldConfig } from 'graphql';
 
 type SumArgs = { begin: number; end: number; };
+
+type TaskArgs = { id: number };
 
 const currentTime: GraphQLFieldConfig<unknown, Context> = {
   type: GraphQLString,
@@ -35,9 +37,19 @@ const taskMainList: GraphQLFieldConfig<unknown, Context> = {
   },
 }
 
+const taskInfo: GraphQLFieldConfig<unknown, Context, TaskArgs> = {
+  type: Task,
+  args: {
+    id: { type: new GraphQLNonNull(GraphQLID) },
+  },
+  resolve: (_source, { id }, { loaders }) => {
+    return loaders.tasks.load(Number(id));
+  },
+};
+
 const QueryType = new GraphQLObjectType({
   name: 'Query',
-  fields: { currentTime, numbersInRange, taskMainList },
+  fields: { currentTime, numbersInRange, taskMainList, taskInfo },
 });
 
 export default QueryType;

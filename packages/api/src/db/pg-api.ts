@@ -6,6 +6,7 @@ import type { ApproachRow } from "../schema/types/approach";
 
 export interface PgAPi {
   taskMainList: () => Promise<TaskRow[]>,
+  taskInfo: (taskIds: readonly number[], userId: number | null) => Promise<(TaskRow | null)[]>,
   usersInfo: (userIds: readonly string[]) => Promise<(UserRow | null)[]>,
   approachesByTaskIds: (taskIds: readonly string[]) => Promise<ApproachRow[][]>,
 }
@@ -19,6 +20,18 @@ const pgApi = async (): Promise<PgAPi> => {
       ORDER BY created_at DESC
       LIMIT ${100}
     `,
+
+    taskInfo: async (taskIds, userId) => {
+      const tasks = await sql<TaskRow[]>`
+        SELECT id, content, tags, approach_count AS "approachCount", created_at AS "createdAt", user_id as "userId"
+        FROM tasks
+        WHERE id = ANY(${taskIds})
+        AND (is_private = ${false} OR user_id = ${userId})
+      `;
+
+      const byId = new Map<number, TaskRow>(tasks.map((task) => [Number(task.id), task]));
+      return taskIds.map((taskId) => byId.get(taskId) ?? null);
+    },
 
     usersInfo: async (userIds) => {
       const users = await sql<UserRow[]>`
