@@ -30,8 +30,8 @@ const Task = new GraphQLObjectType<TaskRow, Context>({
 
     author: {
       type: new GraphQLNonNull(User),
-      resolve: ({ userId }, _args, { pg }) => {
-        return pg.userInfo(userId);
+      resolve: ({ userId }, _args, { loaders }) => {
+        return loaders.users.load(userId);
       }
     },
 

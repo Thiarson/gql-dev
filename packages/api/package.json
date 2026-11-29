@@ -5,6 +5,7 @@
     "dev": "bun --hot src/server.ts"
   },
   "dependencies": {
+    "dataloader": "^2.2.3",
     "graphql": "^17.0.2",
     "hono": "^4.13.14",
     "mongodb": "^7.8.0"

@@ -5,6 +5,7 @@ import { HTTPException } from 'hono/http-exception';
 import pgAPi from './db/pg-api';
 import { schema } from './schema';
 import { mongo } from './db/mongo-client';
+import { createLoaders } from './db/loaders';
 
 import type { Context } from './context';
 
@@ -22,11 +23,12 @@ app.onError((err, c) => {
 
 app.post('/graphql', async (c) => {
   const { query } = await c.req.json<{ query: string }>();
+  const loaders = createLoaders(pg);
 
   const result = await graphql({
     schema,
     source: query,
-    contextValue: { pg, mongo } satisfies Context,
+    contextValue: { pg, mongo, loaders } satisfies Context,
   });
 
   if (result.errors) {
