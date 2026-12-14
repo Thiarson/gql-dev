@@ -1,11 +1,12 @@
 import { Hono } from 'hono';
-import { graphql, GraphQLError } from 'graphql';
 import { HTTPException } from 'hono/http-exception';
+import { graphql, GraphQLError, specifiedRules } from 'graphql';
 
 import pgAPi from './db/pg-api';
 import { schema } from './schema';
 import { mongo } from './db/mongo-client';
 import { createLoaders } from './db/loaders';
+import { depthLimit } from './schema/depth-limit';
 
 import type { Context } from './context';
 
@@ -28,6 +29,7 @@ app.post('/graphql', async (c) => {
   const result = await graphql({
     schema,
     source: query,
+    rules: [...specifiedRules, depthLimit(5)],
     contextValue: { pg, mongo, loaders } satisfies Context,
   });
 
