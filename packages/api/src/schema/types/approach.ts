@@ -1,6 +1,7 @@
 import { GraphQLID, GraphQLInt, GraphQLNonNull, GraphQLObjectType, GraphQLString } from "graphql";
 
 import User from "./user";
+import Task from "./task";
 import type { Context } from "../../context";
 
 export type ApproachRow = {
@@ -12,9 +13,9 @@ export type ApproachRow = {
   taskId: string;
 }
 
-const Approach = new GraphQLObjectType<ApproachRow, Context>({
+const Approach: GraphQLObjectType<ApproachRow, Context> = new GraphQLObjectType<ApproachRow, Context>({
   name: 'Approach',
-  fields: {
+  fields: () => ({
     id: { type: new GraphQLNonNull(GraphQLID) },
     content: { type: new GraphQLNonNull(GraphQLString) },
     voteCount: { type: new GraphQLNonNull(GraphQLInt) },
@@ -29,7 +30,14 @@ const Approach = new GraphQLObjectType<ApproachRow, Context>({
         return loaders.users.load(userId);
       }
     },
-  },
+
+    task: {
+      type: new GraphQLNonNull(Task),
+      resolve: ({ taskId }, _args, { loaders }) => {
+        return loaders.tasks.load(Number(taskId));
+      }
+    }
+  }),
 });
 
 export default Approach;

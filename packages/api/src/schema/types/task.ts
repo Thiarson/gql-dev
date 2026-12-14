@@ -15,7 +15,7 @@ export type TaskRow = {
 
 const Task = new GraphQLObjectType<TaskRow, Context>({
   name: 'Task',
-  fields: {
+  fields: () => ({
     id: { type: new GraphQLNonNull(GraphQLID) },
     content: { type: new GraphQLNonNull(GraphQLString) },
     tags: {
@@ -45,7 +45,7 @@ const Task = new GraphQLObjectType<TaskRow, Context>({
         return loaders.approachesByTask.load(id);
       }
     },
-  },
+  }),
 });
 
 export default Task;
